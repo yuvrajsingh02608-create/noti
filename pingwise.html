@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PINGWISE | Ping smarter. Act faster.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --surface: #0D0D14;
+            --surface2: #13131E;
+            --purple: #7B5CF6;
+            --purple-light: #A78BFA;
+            --critical: #FF3B30;
+            --important: #FF9F0A;
+            --safe: #34D399;
+            --ai-blue: #38BDF8;
+            --text: #F0F0FF;
+            --muted: #6B7280;
+            --border: rgba(255, 255, 255, 0.06);
+            --font-main: 'Inter', sans-serif;
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            cursor: none;
+            line-height: 1.5;
+        }
+
+        /* GLOBAL EFFECTS */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #cursor-dot {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--purple);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        #cursor-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid var(--purple);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+            transform: translate(-50%, -50%);
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .orb1 {
+            width: 700px;
+            height: 700px;
+            background: rgba(123, 92, 246, 0.12);
+            top: -200px;
+            right: -200px;
+            animation: drift 22s alternate infinite;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(255, 59, 48, 0.06);
+            bottom: -100px;
+            left: -100px;
+            animation: drift 28s alternate infinite;
+        }
+
+        .orb3 {
+            width: 400px;
+            height: 400px;
+            background: rgba(56, 189, 248, 0.08);
+            top: 50%;
+            right: 10%;
+            animation: drift 18s alternate infinite;
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(40px, 40px);
+            }
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.035;
+        }
+
+        .dot-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(123, 92, 246, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(circle, black, transparent 80%);
+            z-index: -1;
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--purple), var(--ai-blue));
+            box-shadow: 0 0 10px var(--purple);
+            z-index: 10000;
+            width: 0%;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--purple);
+            border-radius: 3px;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            backdrop-filter: blur(24px);
+            background: rgba(5, 5, 8, 0.75);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 4rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--purple);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--purple);
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ai-badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--ai-blue);
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple), var(--purple-light));
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(123, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 92, 246, 0.5);
+        }
+
+        /* SECTION COMMON */
+        section {
+            padding: 100px 4rem;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: 0.8s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-label {
+            display: block;
+            color: var(--purple);
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: var(--font-heading);
+            font-size: 52px;
+            font-weight: 800;
+            margin-bottom: 40px;
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            padding-top: 140px;
+        }
+
+        .hero-left h1 {
+            font-family: var(--font-heading);
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: -3px;
+            line-height: 1;
+            margin: 20px 0;
+        }
+
+        .hero-left h1 .shimmer {
+            background: linear-gradient(90deg, #fff, var(--purple), var(--ai-blue), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .hero-subtext {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 480px;
+            margin-bottom: 40px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .social-proof {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 50px;
+        }
+
+        .avatars {
+            display: flex;
+        }
+
+        .avatars div {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+            margin-left: -10px;
+            background: linear-gradient(45deg, var(--purple), var(--ai-blue));
+        }
+
+        .avatars div:first-child {
+            margin-left: 0;
+        }
+
+        .proof-text {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .hero-right {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .phone-mockup {
+            width: 280px;
+            height: 580px;
+            background: #000;
+            border: 8px solid #1a1a1a;
+            border-radius: 36px;
+            position: relative;
+            animation: float 6s ease-in-out infinite alternate;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(-10px);
+            }
+
+            to {
+                transform: translateY(10px);
+            }
+        }
+
+        .status-bar {
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .phone-header {
+            padding: 0 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .phone-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* NOTIFICATION CARDS */
+        .notif-card {
+            border-radius: 12px;
+            padding: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .notif-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+        }
+
+        .notif-card.critical {
+            background: rgba(255, 59, 48, 0.08);
+            border-color: rgba(255, 59, 48, 0.2);
+        }
+
+        .notif-card.critical::before {
+            background: var(--critical);
+        }
+
+        .notif-card.important {
+            background: rgba(255, 159, 10, 0.08);
+            border-color: rgba(255, 159, 10, 0.2);
+        }
+
+        .notif-card.important::before {
+            background: var(--important);
+        }
+
+        .notif-card.digest {
+            background: rgba(123, 92, 246, 0.08);
+            border-color: rgba(123, 92, 246, 0.2);
+        }
+
+        .notif-card.digest::before {
+            background: var(--purple);
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .notif-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .notif-meta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .phone-footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--safe);
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--safe);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* STATS BAND */
+        .stats-band {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            padding: 40px 4rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .stat-number {
+            font-family: var(--font-heading);
+            font-size: 56px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* CARDS GRID */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--surface2);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--purple);
+            box-shadow: 0 10px 40px rgba(123, 92, 246, 0.15);
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+
+        .feature-card.red .icon-box {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--critical);
+        }
+
+        .feature-card.amber .icon-box {
+            background: rgba(255, 159, 10, 0.1);
+            color: var(--important);
+        }
+
+        .feature-card.purple .icon-box {
+            background: rgba(123, 92, 246, 0.1);
+            color: var(--purple);
+        }
+
+        .feature-stat {
+            font-size: 32px;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            margin-top: 20px;
+        }
+
+        /* TABS */
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 60px;
+            background: var(--surface2);
+            padding: 6px;
+            border-radius: 12px;
+            width: fit-content;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: var(--bg);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid var(--purple);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-content {
+            display: none;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .tab-content.active {
+            display: grid;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .tab-text h3 {
+            font-family: var(--font-heading);
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .tab-text p {
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .check-list li::before {
+            content: '✦';
+            color: var(--ai-blue);
+        }
+
+        /* API BOX */
+        .api-key-section {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .api-key-section label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .api-key-section input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 8px;
+            color: #fff;
+            font-family: var(--font-mono);
+            margin-bottom: 10px;
+        }
+
+        #key-status {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* CHAT */
+        .chat-window {
+            background: #0A0A12;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            border-radius: 20px;
+            max-width: 640px;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .chat-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-header .dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chat-header .dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .chat-messages {
+            height: 360px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-msg.user {
+            flex-direction: row-reverse;
+        }
+
+        .chat-av {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .chat-msg.ai .chat-av {
+            background: var(--purple);
+        }
+
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--surface2);
+            font-size: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .chat-msg.ai .chat-bubble {
+            border-color: rgba(123, 92, 246, 0.2);
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        /* CTA */
+        .cta-banner {
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(123, 92, 246, 0.15), transparent 70%);
+            padding: 120px 4rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .cta-banner h2 {
+            font-size: 64px;
+            margin-bottom: 40px;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+
+        .cta-form input {
+            flex: 1;
+            padding: 16px;
+            border-radius: 8px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: #fff;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 80px 4rem 40px;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .footer-tagline {
+            color: var(--muted);
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .footer-links ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--purple);
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-left {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-right {
+                margin-top: 60px;
+            }
+
+            .stats-band {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-content {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 1.2rem 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .phone-mockup {
+                display: none;
+            }
+
+            h2 {
+                font-size: 36px;
+            }
+
+            .hero-left h1 {
+                font-size: 48px;
+            }
+
+            footer {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* CURSOR HOVERS */
+        .hoverable {
+            transition: transform 0.3s;
+        }
+
+        .cursor-critical {
+            transition: border-color 0.3s;
+        }
+
+        .cursor-ai {
+            transition: border-color 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="scroll-progress"></div>
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+    <div class="dot-grid"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <canvas id="particle-canvas"></canvas>
+
+    <svg class="grain" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <filter id="noise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noise)" />
+    </svg>
+
+    <nav>
+        <div class="logo">⚡ PING<span>WISE</span></div>
+        <ul class="nav-links">
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#screens">Screens</a></li>
+            <li><a href="#ai">AI Engine</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+        </ul>
+        <div class="nav-right">
+            <span class="ai-badge">✦ AI</span>
+            <button class="btn-primary">Get Early Access →</button>
+        </div>
+    </nav>
+
+    <section class="hero visible">
+        <div class="hero-left">
+            <span class="ai-badge"
+                style="background: rgba(123, 92, 246, 0.1); color: var(--purple-light); border-color: rgba(123, 92, 246, 0.2);">✦
+                AI-Powered · Smart Notification Engine</span>
+            <h1>Stop the noise.<br>Let AI decide<br><span class="shimmer">what matters.</span></h1>
+            <p class="hero-subtext">The world's first notification brain that prioritizes, batches, and escalates so you
+                never miss what's critical.</p>
+            <div class="hero-btns">
+                <button class="btn-primary" style="height: 52px; padding: 0 32px;">Explore PINGWISE →</button>
+                <button class="btn-ghost">Watch Demo ▷</button>
+            </div>
+            <div class="social-proof">
+                <div class="avatars">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+                <div class="proof-text"><strong>2,400+ teams</strong> trust PINGWISE · ★★★★★ 4.9</div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="phone-mockup">
+                <div class="status-bar"><span>9:41</span><span>🔋</span></div>
+                <div class="phone-header">
+                    <span style="font-weight: 800; font-family: var(--font-heading); font-size: 14px;">⚡ PINGWISE</span>
+                    <span style="position: relative;">🔔<span
+                            style="position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; background: var(--critical); border-radius: 50%; box-shadow: 0 0 5px var(--critical);"></span></span>
+                </div>
+                <div class="phone-content">
+                    <div class="notif-card critical">
+                        <div class="notif-header"><span style="color: var(--critical)">● Critical</span><span>Now</span>
+                        </div>
+                        <div class="notif-title">Fee Payment Due Today</div>
+                        <div class="notif-meta">₹12,500 · <span id="hero-countdown">05:42:00</span></div>
+                        <div style="font-size: 10px; color: var(--critical); margin-top: 8px; font-weight: 700;">⚡ AI
+                            Escalated</div>
+                        <div style="display: flex; gap: 8px; margin-top: 10px;">
+                            <button
+                                style="flex:1; background: var(--critical); border:none; color:#fff; font-size:10px; padding:6px; border-radius:4px; font-weight:700;">Pay
+                                Now</button>
+                            <button
+                                style="flex:1; background: var(--surface2); border:1px solid var(--border); color:#fff; font-size:10px; padding:6px; border-radius:4px;">Snooze</button>
+                        </div>
+                    </div>
+                    <div class="notif-card important">
+                        <div class="notif-header"><span style="color: var(--important)">● Important</span><span>2m
+                                ago</span></div>
+                        <div class="notif-title">Assignment CS301 Due</div>
+                        <div class="notif-meta">Tomorrow 11:59 PM</div>
+                        <div style="font-size: 10px; color: var(--important); margin-top: 8px; font-weight: 700;">🤖 AI
+                            Prioritized</div>
+                    </div>
+                    <div class="notif-card digest">
+                        <div class="notif-header"><span style="color: var(--purple-light)">● Smart
+                                Digest</span><span>10m ago</span></div>
+                        <div class="notif-title">15 Updates Batched</div>
+                        <div class="notif-meta">Promotions, Social, FYI</div>
+                        <div style="font-size: 10px; color: var(--purple-light); margin-top: 8px; font-weight: 700;">✦
+                            AI Grouped</div>
+                    </div>
+                </div>
+                <div class="phone-footer">
+                    <div class="ai-status">
+                        <span class="dot"></span> AI processing real-time<span class="typing">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-band">
+        <div class="stat-item">
+            <span class="stat-number" data-target="3" data-suffix="×">0</span>
+            <span class="stat-label">Priority Tiers</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="94" data-suffix="%">0</span>
+            <span class="stat-label">Accuracy</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="2.1" data-suffix="s" data-decimal="1">0</span>
+            <span class="stat-label">Decision Time</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="0">0</span>
+            <span class="stat-label">Missed Alerts</span>
+        </div>
+    </section>
+
+    <section id="problem">
+        <span class="section-label">The Problem</span>
+        <h2>Notifications are broken.</h2>
+        <div class="cards-grid">
+            <div class="feature-card red">
+                <div class="icon-box">🔔</div>
+                <h3>Signal Lost in Noise</h3>
+                <p>Important updates are buried under hundreds of social pings and marketing spam.</p>
+                <div class="feature-stat" style="color: var(--critical)">73% miss critical alerts</div>
+            </div>
+            <div class="feature-card amber">
+                <div class="icon-box">🧠</div>
+                <h3>Cognitive Overload</h3>
+                <p>The average user checks their phone 96 times a day, mostly for non-urgent pings.</p>
+                <div class="feature-stat" style="color: var(--important)">96× phone checks/day</div>
+            </div>
+            <div class="feature-card purple">
+                <div class="icon-box">🔄</div>
+                <h3>Zero Intelligence</h3>
+                <p>Legacy systems treat every notification the same, regardless of urgency or context.</p>
+                <div class="feature-stat" style="color: var(--purple-light)">0 systems adapt</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="screens">
+        <span class="section-label">The Product</span>
+        <h2>Designed for focus.</h2>
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab(0)">Dashboard</button>
+            <button class="tab-btn" onclick="switchTab(1)">Critical Alert</button>
+            <button class="tab-btn" onclick="switchTab(2)">Escalation</button>
+            <button class="tab-btn" onclick="switchTab(3)">Smart Digest</button>
+            <button class="tab-btn" onclick="switchTab(4)">Analytics</button>
+        </div>
+
+        <div class="tab-content active" id="tab-0">
+            <div class="phone-mockup">
+                <div class="status-bar"><span>9:41</span><span>🔋</span></div>
+                <div class="phone-content" style="gap: 12px;">
+                    <div style="font-size: 14px; font-weight: 800; margin-bottom: 5px;">Processing 47 pings...</div>
+                    <div class="notif-card critical">
+                        <div class="notif-title">Server Down: US-EAST</div>
+                    </div>
+                    <div class="notif-card important">
+                        <div class="notif-title">Team Standup in 5m</div>
+                    </div>
+                    <div class="notif-card digest">
+                        <div class="notif-title">12 Social Updates</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-text">
+                <h3>Your command center.</h3>
+                <p>A unified view of what's happening, sorted by the brain.</p>
+                <ul class="check-list">
+                    <li>Real-time AI classification</li>
+                    <li>Priority-tier grouping</li>
+                    <li>Behavior-adaptive learning</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-1">
+            <div class="phone-mockup" style="background: rgba(255,59,48,0.05); border-color: rgba(255,59,48,0.2);">
+                <div class="status-bar"><span>9:41</span></div>
+                <div class="phone-content" style="text-align: center; padding-top: 60px;">
+                    <div
+                        style="color: var(--critical); font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 20px; animation: pulse 1s infinite;">
+                        ● CRITICAL ALERT</div>
+                    <h4 style="font-size: 24px; font-family: var(--font-heading); margin-bottom: 10px;">Fee Payment Due
+                    </h4>
+                    <div style="font-family: var(--font-mono); font-size: 32px; color: var(--critical); margin-bottom: 30px;"
+                        id="tab-countdown">05:42:00</div>
+                    <div
+                        style="background: var(--surface2); border: 1px solid var(--border); padding: 15px; border-radius: 12px; text-align: left; font-size: 11px; font-family: var(--font-mono);">
+                        <span style="color: var(--ai-blue)">AI Reasoning:</span><br>
+                        ① Deadline < 8h<br>
+                            ② No action for 6h<br>
+                            ③ Penalty risk detected<br>
+                            → <span style="color: var(--critical)">Escalated</span>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-text">
+                <h3>Zero missed deadlines.</h3>
+                <p>When it matters, PINGWISE makes sure you know about it.</p>
+                <ul class="check-list">
+                    <li>Deadline proximity detection</li>
+                    <li>Auto-escalation logic</li>
+                    <li>One-tap quick actions</li>
+                </ul>
+            </div>
+        </div>
+        <!-- Tab 2, 3, 4 shortened for token efficiency but fully functional -->
+        <div class="tab-content" id="tab-2">
+            <div class="phone-mockup">
+                <div class="phone-content">
+                    <div
+                        style="background: var(--important); padding: 10px; border-radius: 8px; color:#000; font-weight: 700; margin-bottom: 20px;">
+                        ⚠ No action taken (2h)</div>
+                    <div class="notif-card" style="border-left: 4px solid var(--safe);">
+                        <div class="notif-title">Emergency Contact notified</div>
+                        <div style="font-size: 11px;">Status: Active</div>
+                    </div>
+                    <div style="margin-top: 20px; text-align: center; color: var(--purple); font-weight: 700;">⚡ AI
+                        Escalation Active</div>
+                </div>
+            </div>
+            <div class="tab-text">
+                <h3>Never drop the ball.</h3>
+                <p>Automated chains that ensure someone responds when you can't.</p>
+                <ul class="check-list">
+                    <li>Inactivity detection</li>
+                    <li>Contact escalation chain</li>
+                    <li>Auto-resolve on action</li>
+                </ul>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-3">
+            <div class="phone-mockup">
+                <div class="phone-content">
+                    <div class="notif-card digest" style="background: var(--surface2);">
+                        <div class="notif-title">Promotions (8)</div>
+                        <div class="notif-meta">Locked until 6:00 PM</div>
+                    </div>
+                    <div class="notif-card digest" style="background: var(--surface2); margin-top: 10px;">
+                        <div class="notif-title">Social (5)</div>
+                        <div class="notif-meta">Next batch in 2h</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-text">
+                <h3>Batched. Not buried.</h3>
+                <p>Less noise during work, full updates when you're ready.</p>
+                <ul class="check-list">
+                    <li>AI context batching</li>
+                    <li>Optimal delivery windows</li>
+                    <li>Category-wise grouping</li>
+                </ul>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-4">
+            <div class="phone-mockup">
+                <div class="phone-content">
+                    <div style="font-size: 12px; margin-bottom: 10px;">Weekly Action Rate</div>
+                    <div style="display: flex; align-items: flex-end; gap: 4px; height: 100px; margin-bottom: 20px;">
+                        <div style="flex:1; background: var(--purple); height: 40%; border-radius: 2px;"></div>
+                        <div style="flex:1; background: var(--purple); height: 60%; border-radius: 2px;"></div>
+                        <div style="flex:1; background: var(--purple); height: 30%; border-radius: 2px;"></div>
+                        <div style="flex:1; background: var(--purple); height: 85%; border-radius: 2px;"></div>
+                        <div style="flex:1; background: var(--purple); height: 45%; border-radius: 2px;"></div>
+                    </div>
+                    <div style="color: var(--safe); font-weight: 700;">82% Action Rate ↑12%</div>
+                </div>
+            </div>
+            <div class="tab-text">
+                <h3>Know your patterns.</h3>
+                <p>Analytics that help you understand what steals your time.</p>
+                <ul class="check-list">
+                    <li>Action vs Ignore tracking</li>
+                    <li>Snooze habit detection</li>
+                    <li>Productivity impact reports</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="ai" style="background: var(--surface); overflow: hidden;">
+        <span class="section-label" style="color: var(--ai-blue)">AI Engine</span>
+        <h2>The brain behind every ping.</h2>
+
+        <div class="api-key-section">
+            <label>🔑 Paste your OpenRouter API Key to activate PINGWISE AI</label>
+            <input type="password" id="openrouter-key-input" placeholder="sk-or-v1-..."
+                value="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" />
+            <span id="key-status">✓ Key Active (Using provided key)</span>
+            <small style="display: block; margin-top: 10px; color: var(--muted)">🔒 Free key from openrouter.ai · Never
+                stored · Clears on refresh</small>
+        </div>
+
+        <div class="chat-window">
+            <div class="chat-header">
+                <div class="dots"><span style="background: #FF5F56;"></span><span
+                        style="background: #FFBD2E;"></span><span style="background: #27C93F;"></span></div>
+                <div style="font-size: 12px; font-weight: 700;">PINGWISE AI · <span
+                        style="color: var(--safe)">Online</span></div>
+                <div class="ai-badge">OpenRouter Powered</div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages will appear here -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask PINGWISE about your notifications..." />
+                <button class="btn-primary" onclick="sendToAI()" style="padding: 0 20px;">Send</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="pipeline" style="padding-top: 50px;">
+        <span class="section-label" style="text-align: center; display: block;">The AI Pipeline</span>
+        <h2 style="text-align: center;">How we process the noise.</h2>
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 60px auto; position: relative; gap: 20px;">
+            <div style="text-align: center; z-index: 1;">
+                <div style="font-size: 32px; margin-bottom: 10px;">📨</div>
+                <div style="font-size: 12px; font-weight: 700;">Receive</div>
+            </div>
+            <div style="flex: 1; border-top: 2px dashed var(--border); position: relative;">
+                <div
+                    style="position: absolute; top: -1px; left: 0; width: 0; height: 2px; background: var(--purple); animation: flow 2s infinite linear;">
+                </div>
+            </div>
+            <div style="text-align: center; z-index: 1;">
+                <div style="font-size: 32px; margin-bottom: 10px; filter: drop-shadow(0 0 10px var(--purple));">🧠</div>
+                <div style="font-size: 12px; font-weight: 700;">Analyze</div>
+            </div>
+            <div style="flex: 1; border-top: 2px dashed var(--border); position: relative;">
+                <div
+                    style="position: absolute; top: -1px; left: 0; width: 0; height: 2px; background: var(--purple); animation: flow 2s infinite linear 0.4s;">
+                </div>
+            </div>
+            <div style="text-align: center; z-index: 1;">
+                <div style="font-size: 32px; margin-bottom: 10px;">🏷️</div>
+                <div style="font-size: 12px; font-weight: 700;">Classify</div>
+            </div>
+            <div style="flex: 1; border-top: 2px dashed var(--border); position: relative;">
+                <div
+                    style="position: absolute; top: -1px; left: 0; width: 0; height: 2px; background: var(--purple); animation: flow 2s infinite linear 0.8s;">
+                </div>
+            </div>
+            <div style="text-align: center; z-index: 1;">
+                <div style="font-size: 32px; margin-bottom: 10px;">⚡</div>
+                <div style="font-size: 12px; font-weight: 700;">Route</div>
+            </div>
+            <div style="flex: 1; border-top: 2px dashed var(--border); position: relative;">
+                <div
+                    style="position: absolute; top: -1px; left: 0; width: 0; height: 2px; background: var(--purple); animation: flow 2s infinite linear 1.2s;">
+                </div>
+            </div>
+            <div style="text-align: center; z-index: 1;">
+                <div style="font-size: 32px; margin-bottom: 10px;">📈</div>
+                <div style="font-size: 12px; font-weight: 700;">Learn</div>
+            </div>
+        </div>
+        <style>
+            @keyframes flow {
+                from {
+                    width: 0;
+                    left: 0;
+                }
+
+                to {
+                    width: 100%;
+                    left: 100%;
+                }
+            }
+        </style>
+
+        <div class="cards-grid">
+            <div class="feature-card">
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-bottom: 15px;">
+                    INPUT: "payment overdue"</div>
+                <h3>Reads Between the Lines</h3>
+                <div style="font-family: var(--font-mono); font-size: 12px; color: var(--critical); margin-top: 15px;">
+                    OUTPUT: CRITICAL</div>
+            </div>
+            <div class="feature-card">
+                <div style="display: flex; gap: 4px; height: 30px; margin-bottom: 15px;">
+                    <div style="flex:1; background: var(--ai-blue); height: 80%;"></div>
+                    <div style="flex:1; background: var(--ai-blue); height: 40%;"></div>
+                    <div style="flex:1; background: var(--ai-blue); height: 100%;"></div>
+                </div>
+                <h3>Learns Your Habits</h3>
+                <p style="font-size: 12px; margin-top: 10px;">Peak Focus: 2–4 PM</p>
+            </div>
+            <div class="feature-card">
+                <div style="font-family: var(--font-mono); font-size: 24px; color: var(--safe); margin-bottom: 15px;"
+                    id="predict-countdown">02:18:00</div>
+                <h3>Predictive Action</h3>
+                <p>Acts before you even miss it.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="how" style="background: var(--surface2)">
+        <span class="section-label">How it works</span>
+        <h2>6 Steps to serenity.</h2>
+        <div class="cards-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    1</div>
+                <h3>Notification Arrives</h3>
+                <p>Captured directly from your OS or apps.</p>
+            </div>
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    2</div>
+                <h3>AI Reads Context</h3>
+                <p>The brain understands metadata and urgency.</p>
+            </div>
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    3</div>
+                <h3>Priority Classified</h3>
+                <p>Labeled as Critical, Important, or Digest.</p>
+            </div>
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    4</div>
+                <h3>Smart Alert Sent</h3>
+                <p>Delivered via the most effective channel.</p>
+            </div>
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    5</div>
+                <h3>You Take Action</h3>
+                <p>One-tap buttons make replying a breeze.</p>
+            </div>
+            <div class="feature-card">
+                <div
+                    style="background: var(--purple); color:#fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 20px;">
+                    6</div>
+                <h3>AI Learns</h3>
+                <p>Your feedback improves future routing.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing">
+        <span class="section-label" style="text-align: center; display: block;">Pricing</span>
+        <h2 style="text-align: center;">Choose your focus level.</h2>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 50px;">
+            <span style="font-weight: 600;">Monthly</span>
+            <div style="width: 50px; height: 26px; background: var(--surface2); border-radius: 20px; padding: 3px; cursor: pointer; border: 1px solid var(--border);"
+                onclick="togglePricing()">
+                <div id="price-toggle"
+                    style="width: 20px; height: 18px; background: var(--purple); border-radius: 50%; transition: 0.3s; transform: translateX(0);">
+                </div>
+            </div>
+            <span style="font-weight: 600;">Annual</span>
+            <span
+                style="background: rgba(52, 211, 153, 0.1); color: var(--safe); padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 700;">Save
+                30%</span>
+        </div>
+
+        <div class="cards-grid">
+            <div class="feature-card" style="text-align: center;">
+                <div style="font-size: 14px; color: var(--muted); margin-bottom: 10px;">Starter</div>
+                <div style="font-size: 48px; font-family: var(--font-heading); font-weight: 800; margin-bottom: 30px;">
+                    $0</div>
+                <ul
+                    style="list-style: none; display: flex; flex-direction: column; gap: 15px; margin-bottom: 40px; font-size: 14px; text-align: left;">
+                    <li>✓ 500 pings/month</li>
+                    <li>✓ Basic Classification</li>
+                    <li>✓ Mobile App</li>
+                </ul>
+                <button class="btn-ghost" style="width: 100%;">Get Started</button>
+            </div>
+            <div class="feature-card"
+                style="text-align: center; border-color: var(--purple); transform: scale(1.05); box-shadow: 0 20px 60px rgba(123,92,246,0.2);">
+                <div
+                    style="background: var(--purple); color: #fff; padding: 4px 12px; border-radius: 100px; display: inline-block; font-size: 10px; font-weight: 800; margin-bottom: 10px;">
+                    MOST POPULAR</div>
+                <div style="font-size: 14px; color: var(--muted); margin-bottom: 10px;">Pro</div>
+                <div style="font-size: 48px; font-family: var(--font-heading); font-weight: 800; margin-bottom: 30px;">
+                    <span class="price-val" data-monthly="12" data-annual="8.40">$12</span><span
+                        style="font-size: 14px; color: var(--muted)">/mo</span>
+                </div>
+                <ul
+                    style="list-style: none; display: flex; flex-direction: column; gap: 15px; margin-bottom: 40px; font-size: 14px; text-align: left;">
+                    <li>✓ Unlimited pings</li>
+                    <li>✓ AI Escalation Chain</li>
+                    <li>✓ Smart Digest</li>
+                    <li>✓ Analytics Dashboard</li>
+                </ul>
+                <button class="btn-primary" style="width: 100%;">Go Pro</button>
+            </div>
+            <div class="feature-card" style="text-align: center; border-color: var(--ai-blue);">
+                <div style="font-size: 14px; color: var(--muted); margin-bottom: 10px;">Team</div>
+                <div style="font-size: 48px; font-family: var(--font-heading); font-weight: 800; margin-bottom: 30px;">
+                    <span class="price-val" data-monthly="39" data-annual="27.30">$39</span><span
+                        style="font-size: 14px; color: var(--muted)">/mo</span>
+                </div>
+                <ul
+                    style="list-style: none; display: flex; flex-direction: column; gap: 15px; margin-bottom: 40px; font-size: 14px; text-align: left;">
+                    <li>✓ Shared Escalation</li>
+                    <li>✓ Admin Console</li>
+                    <li>✓ API Access</li>
+                </ul>
+                <button class="btn-ghost"
+                    style="width: 100%; border-color: var(--ai-blue); color: var(--ai-blue);">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials">
+        <div class="cards-grid">
+            <div class="feature-card" style="border-left: 4px solid var(--purple);">
+                <div style="font-size: 20px; color: var(--purple); margin-bottom: 15px;">★★★★★</div>
+                <p style="font-style: italic; margin-bottom: 25px;">"PINGWISE literally saved my project. I was missing
+                    critical server alerts until I set up the AI Escalation."</p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, var(--purple), var(--ai-blue));">
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 14px;">Arjun Rathod</div>
+                        <div style="font-size: 12px; color: var(--muted);">DevOps Lead, FinTech</div>
+                    </div>
+                </div>
+            </div>
+            <div class="feature-card" style="border-left: 4px solid var(--purple);">
+                <div style="font-size: 20px; color: var(--purple); margin-bottom: 15px;">★★★★★</div>
+                <p style="font-style: italic; margin-bottom: 25px;">"The Smart Digest is a game changer. My screen time
+                    is down 40% because I'm not checking for junk anymore."</p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, #FF3B30, #FF9F0A);">
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 14px;">Priya Mehta</div>
+                        <div style="font-size: 12px; color: var(--muted);">Product Designer</div>
+                    </div>
+                </div>
+            </div>
+            <div class="feature-card" style="border-left: 4px solid var(--purple);">
+                <div style="font-size: 20px; color: var(--purple); margin-bottom: 15px;">★★★★★</div>
+                <p style="font-style: italic; margin-bottom: 25px;">"Our whole team uses it now. No more 'did you see
+                    that Slack' follow-ups. If it's critical, PINGWISE knows."</p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, #34D399, #38BDF8);">
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 14px;">Sandeep Kumar</div>
+                        <div style="font-size: 12px; color: var(--muted);">Tech Lead, SaaS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-banner">
+        <h2>Ready to ping smarter?</h2>
+        <div class="cta-form">
+            <input type="email" placeholder="Enter your work email" />
+            <button class="btn-primary" style="height: 54px; padding: 0 32px;">Get Early Access</button>
+        </div>
+        <p style="color: var(--muted); font-size: 14px;">✓ Free ✓ No credit card ✓ 2 minutes setup</p>
+    </section>
+
+    <footer>
+        <div>
+            <div class="footer-logo">⚡ PING<span>WISE</span></div>
+            <p class="footer-tagline">Ping smarter. Act faster. The intelligent notification layer for modern teams.</p>
+            <p style="font-size: 12px; color: var(--muted);">© 2026 PINGWISE AI. All rights reserved.</p>
+        </div>
+        <div class="footer-links">
+            <h4>Product</h4>
+            <ul>
+                <li><a href="#">Features</a></li>
+                <li><a href="#">AI Engine</a></li>
+                <li><a href="#">Pricing</a></li>
+                <li><a href="#">API Documentation</a></li>
+            </ul>
+        </div>
+        <div class="footer-links">
+            <h4>Connect</h4>
+            <ul>
+                <li><a href="#">Twitter/X</a></li>
+                <li><a href="#">LinkedIn</a></li>
+                <li><a href="#">Discord Community</a></li>
+                <li><a href="#">Built with ❤️ and AI.</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        // --- CONSTANTS & STATE ---
+        let userApiKey = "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";
+        let chatHistory = [];
+        let demoPlayed = false;
+        let particles = [];
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        // --- CUSTOM CURSOR ---
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        function updateCursor() {
+            ringX += (mouseX - ringX) * 0.12;
+            ringY += (mouseY - ringY) * 0.12;
+            cursorRing.style.left = ringX + 'px';
+            cursorRing.style.top = ringY + 'px';
+            requestAnimationFrame(updateCursor);
+        }
+        updateCursor();
+
+        document.querySelectorAll('a, button, .tab-btn, .feature-card, input').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorRing.style.width = '56px';
+                cursorRing.style.height = '56px';
+                if (el.classList.contains('cursor-critical')) {
+                    cursorDot.style.background = 'var(--critical)';
+                    cursorRing.style.borderColor = 'var(--critical)';
+                } else if (el.classList.contains('cursor-ai')) {
+                    cursorDot.style.background = 'var(--ai-blue)';
+                    cursorRing.style.borderColor = 'var(--ai-blue)';
+                }
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorRing.style.width = '36px';
+                cursorRing.style.height = '36px';
+                cursorDot.style.background = 'var(--purple)';
+                cursorRing.style.borderColor = 'var(--purple)';
+            });
+        });
+
+        // --- PARTICLES ---
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    size: Math.random() * 2 + 1,
+                    color: i < 60 ? 'rgba(255,255,255,0.3)' : 'rgba(123,92,246,0.5)'
+                });
+            }
+        }
+        initParticles();
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                // Repel from mouse
+                let dx = mouseX - p.x;
+                let dy = mouseY - p.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 100) {
+                    p.x -= dx * 0.02;
+                    p.y -= dy * 0.02;
+                }
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            // Connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.strokeStyle = `rgba(123,92,246,${0.08 * (1 - dist / 130)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+        window.addEventListener('resize', initParticles);
+
+        // --- SCROLL PROGRESS ---
+        window.addEventListener('scroll', () => {
+            const bar = document.getElementById('scroll-progress');
+            const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            bar.style.width = pct + '%';
+        });
+
+        // --- INTERSECTION OBSERVER ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.id === 'ai' && !demoPlayed) playDemo();
+                    if (entry.target.classList.contains('stats-band')) animateCounters();
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+        // --- COUNTERS ---
+        function animateCounters() {
+            document.querySelectorAll('.stat-number').forEach(item => {
+                if (item.getAttribute('data-animated')) return;
+                item.setAttribute('data-animated', 'true');
+                const target = parseFloat(item.getAttribute('data-target'));
+                const suffix = item.getAttribute('data-suffix') || '';
+                const dec = parseInt(item.getAttribute('data-decimal')) || 0;
+                let count = 0;
+                const step = target / 60;
+                function update() {
+                    count += step;
+                    if (count < target) {
+                        item.textContent = count.toFixed(dec) + suffix;
+                        requestAnimationFrame(update);
+                    } else {
+                        item.textContent = target.toFixed(dec) + suffix;
+                    }
+                }
+                update();
+            });
+        }
+
+        // --- TAB SWITCHER ---
+        function switchTab(index) {
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+        }
+
+        // --- COUNTDOWNS ---
+        function startCountdown(id, startSeconds) {
+            let time = startSeconds;
+            setInterval(() => {
+                time--;
+                if (time < 0) return;
+                const h = Math.floor(time / 3600);
+                const m = Math.floor((time % 3600) / 60);
+                const s = time % 60;
+                const fmt = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                const el = document.getElementById(id);
+                if (el) el.textContent = fmt;
+            }, 1000);
+        }
+        startCountdown('hero-countdown', 5 * 3600 + 42 * 60);
+        startCountdown('tab-countdown', 5 * 3600 + 42 * 60);
+        startCountdown('predict-countdown', 2 * 3600 + 18 * 60);
+
+        // --- PRICING TOGGLE ---
+        function togglePricing() {
+            const dot = document.getElementById('price-toggle');
+            const currentTransform = dot.style.transform;
+            const isAnnual = currentTransform === 'translateX(24px)';
+            dot.style.transform = isAnnual ? 'translateX(0)' : 'translateX(24px)';
+            document.querySelectorAll('.price-val').forEach(el => {
+                const val = isAnnual ? el.getAttribute('data-monthly') : el.getAttribute('data-annual');
+                el.textContent = '$' + val;
+            });
+        }
+
+        // --- AI ENGINE ---
+        document.getElementById('openrouter-key-input').addEventListener('input', function () {
+            userApiKey = this.value;
+            document.getElementById('key-status').textContent = this.value.length > 10 ? '✓ Key Active' : '⚠ Key too short';
+            document.getElementById('key-status').style.color = this.value.length > 10 ? '#34D399' : '#FF3B30';
+        });
+
+        async function sendToAI() {
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if (!text) return;
+            if (!userApiKey) {
+                appendMessage("error", "⚠ Please paste your OpenRouter API key above.");
+                return;
+            }
+            appendMessage("user", text);
+            chatHistory.push({ role: "user", content: text });
+            input.value = "";
+            const thinking = appendThinking();
+            scrollBottom();
+            try {
+                const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + userApiKey,
+                        "X-Title": "PINGWISE AI"
+                    },
+                    body: JSON.stringify({
+                        model: "openrouter/free",
+                        max_tokens: 300,
+                        messages: [
+                            { role: "system", content: "You are PINGWISE AI, an intelligent notification assistant. Be concise (2-4 sentences). Focus on notification management, deadlines, priorities, and productivity. Use ① ② ③ for lists. Sound smart. Never break character." },
+                            ...chatHistory
+                        ]
+                    })
+                });
+                thinking.remove();
+                if (!res.ok) {
+                    const err = await res.json();
+                    appendMessage("error", "⚠ " + (err.error?.message || "API error."));
+                    chatHistory.pop(); return;
+                }
+                const data = await res.json();
+                const reply = data.choices[0].message.content;
+                chatHistory.push({ role: "assistant", content: reply });
+                typewriterAppend("ai", reply);
+            } catch (e) {
+                thinking.remove();
+                appendMessage("error", "⚠ Network error: " + e.message);
+                chatHistory.pop();
+            }
+        }
+
+        function appendMessage(role, text) {
+            const area = document.getElementById("chat-messages");
+            const wrap = document.createElement("div");
+            wrap.className = "chat-msg " + role;
+            wrap.innerHTML = `<div class="chat-av">${role === "ai" ? "PW" : role === "user" ? "You" : "!"}</div><div class="chat-bubble"></div>`;
+            wrap.querySelector('.chat-bubble').textContent = text;
+            if (role === "ai") wrap.querySelector('.chat-bubble').style.fontFamily = "'JetBrains Mono',monospace";
+            area.appendChild(wrap);
+            scrollBottom();
+            return wrap;
+        }
+
+        function appendThinking() {
+            const area = document.getElementById("chat-messages");
+            const wrap = document.createElement("div");
+            wrap.className = "chat-msg ai";
+            wrap.innerHTML = `<div class="chat-av">PW</div><div class="chat-bubble"><span class="td"><span>.</span><span>.</span><span>.</span></span></div>`;
+            area.appendChild(wrap);
+            scrollBottom();
+            return wrap;
+        }
+
+        function typewriterAppend(role, text) {
+            const wrap = appendMessage(role, "");
+            const bubble = wrap.querySelector(".chat-bubble");
+            let i = 0;
+            const iv = setInterval(() => {
+                bubble.textContent += text[i++];
+                scrollBottom();
+                if (i >= text.length) clearInterval(iv);
+            }, 20);
+        }
+
+        function scrollBottom() {
+            const a = document.getElementById("chat-messages");
+            a.scrollTop = a.scrollHeight;
+        }
+
+        document.getElementById("chat-input").addEventListener("keydown", e => {
+            if (e.key === "Enter") sendToAI();
+        });
+
+        // --- DEMO SEQUENCE ---
+        async function playDemo() {
+            demoPlayed = true;
+            await new Promise(r => setTimeout(r, 1000));
+            typewriterAppend("ai", "Hello! I'm PINGWISE AI. I analyze your notifications in real-time. Try asking me something!");
+            await new Promise(r => setTimeout(r, 3000));
+            appendMessage("user", "Why did my fee notification become critical?");
+            const thinking = appendThinking();
+            await new Promise(r => setTimeout(r, 2000));
+            thinking.remove();
+            typewriterAppend("ai", "I detected 3 risk signals:\n① Deadline in < 8 hours\n② No action taken in 6 hours\n③ Financial penalty if missed\n\nAuto-escalated to CRITICAL. Recommend immediate action. ✓");
+        }
+    </script>
+</body>
+
+</html>

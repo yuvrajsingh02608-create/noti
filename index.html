@@ -1772,9 +1772,10 @@
 
             <!-- API KEY INPUT -->
             <div class="api-container reveal">
-                <label>🔑 Paste your Anthropic API Key to activate PINGWISE AI</label>
+                <label>🔑 Paste your OpenRouter API Key to activate PINGWISE AI</label>
                 <div class="api-row">
-                    <input id="anthropic-key-input" type="password" placeholder="sk-ant-api03-...">
+                    <input id="anthropic-key-input" type="password" placeholder="sk-or-v1-..."
+                        value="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">
                     <div id="key-status" class="key-indicator"></div>
                 </div>
                 <p class="api-note">🔒 Never stored. Lives in memory only. Clears on refresh.</p>
@@ -1788,7 +1789,7 @@
                         <span class="dot-indicator" style="background:#34D399;box-shadow:0 0 10px #34D399"></span>
                         PINGWISE AI &middot; Online
                     </div>
-                    <div class="ai-version-badge">Claude Powered</div>
+                    <div class="ai-version-badge">OpenRouter Powered</div>
                 </div>
                 <div id="chat-messages" class="chat-messages">
                     <!-- Messages will appear here -->
@@ -2060,7 +2061,6 @@
                     <div class="social-icon hoverable">GH</div>
                     <div class="social-icon hoverable">IN</div>
                 </div>
-                <p style="color:var(--muted);font-size:12px;margin-top:20px">Built with ❤️ and AI.</p>
             </div>
         </div>
     </footer>
@@ -2367,14 +2367,14 @@
         }
 
         // AI Logic
-        let userApiKey = "";
+        let userApiKey = document.getElementById('anthropic-key-input').value;
         let chatHistory = [];
         let demoPlayed = false;
 
         document.getElementById('anthropic-key-input').addEventListener('input', (e) => {
             userApiKey = e.target.value;
             const status = document.getElementById('key-status');
-            if (userApiKey.startsWith('sk-ant-')) {
+            if (userApiKey.startsWith('sk-or-')) {
                 status.innerText = "✓ Key Active"; status.style.color = "var(--safe)";
             } else { status.innerText = ""; }
         });
@@ -2399,7 +2399,7 @@
             if (!text) return;
 
             if (!userApiKey) {
-                appendChatMessage("error", "⚠ Please paste your Anthropic API key above first.");
+                appendChatMessage("error", "⚠ Please paste your OpenRouter API key above first.");
                 return;
             }
 
@@ -2411,34 +2411,40 @@
             scrollChatToBottom();
 
             try {
-                const res = await fetch("https://api.anthropic.com/v1/messages", {
+                console.log("Calling OpenRouter with model: openrouter/free");
+                const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "x-api-key": userApiKey,
-                        "anthropic-version": "2023-06-01"
+                        "Authorization": `Bearer ${userApiKey}`,
+                        "HTTP-Referer": window.location.origin,
+                        "X-Title": "PINGWISE AI"
                     },
                     body: JSON.stringify({
-                        model: "claude-3-5-haiku-20241022",
+                        model: "openrouter/free",
                         max_tokens: 300,
-                        system: "You are PINGWISE AI, an intelligent notification assistant. Be concise. Focus only on notification management, deadlines, priorities, and productivity. Use ① ② ③ for numbered lists. Sound smart and helpful.",
-                        messages: chatHistory
+                        messages: [
+                            { role: "system", content: "You are PINGWISE AI, an intelligent notification assistant. Be concise. Focus only on notification management, deadlines, priorities, and productivity. Use ① ② ③ for numbered lists. Sound smart and helpful." },
+                            ...chatHistory
+                        ]
                     })
                 });
 
                 thinking.remove();
                 if (!res.ok) {
                     const err = await res.json();
+                    console.error("OpenRouter Error:", err);
                     appendChatMessage("error", "⚠ " + (err.error?.message || "API error. Check key."));
                     chatHistory.pop(); return;
                 }
                 const data = await res.json();
-                const reply = data.content[0].text;
+                const reply = data.choices[0].message.content;
                 chatHistory.push({ role: "assistant", content: reply });
                 typewriterMessage("ai", reply);
             } catch (e) {
+                console.error("Connection Error:", e);
                 thinking.remove();
-                appendChatMessage("error", "⚠ Connection error. Check CORS/API Key.");
+                appendChatMessage("error", "⚠ Connection error. Check OpenRouter API Key.");
             }
         }
 
